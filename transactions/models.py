@@ -1,0 +1,26 @@
+from django.conf import settings
+from django.db import models
+
+
+class Transaction(models.Model):
+    """Une opération d'un relevé, rattachée à un seul utilisateur."""
+
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    source = models.CharField(max_length=20)
+    reference = models.CharField(max_length=40, blank=True)
+    date_heure = models.DateTimeField()
+    libelle = models.CharField(max_length=200, blank=True)
+    montant_fcfa = models.PositiveIntegerField()
+    sens = models.CharField(max_length=6, choices=[("debit", "Débit"), ("credit", "Crédit")])
+    categorie = models.CharField(max_length=10, blank=True)
+
+    class Meta:
+        ordering = ["-date_heure"]
+        constraints = [
+            # Une même référence ne peut être importée qu'une fois par utilisateur
+            models.UniqueConstraint(
+                fields=["utilisateur", "source", "reference"],
+                condition=~models.Q(reference=""),
+                name="reference_unique_par_utilisateur",
+            )
+        ]

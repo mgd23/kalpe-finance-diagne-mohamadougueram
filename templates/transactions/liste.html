@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block contenu %}
+  <h2>Mes transactions</h2>
+  <ul>
+    {% for t in transactions %}
+      <li><a href="{% url 'detail' t.pk %}">{{ t.date_heure|date:"d/m/Y" }}, {{ t.libelle }} : {{ t.montant_fcfa }} FCFA ({{ t.get_sens_display }})</a></li>
+    {% empty %}
+      <li>Aucune transaction pour le moment.</li>
+    {% endfor %}
+  </ul>
+  <p><a href="{% url 'accueil' %}">Retour</a></p>
+{% endblock %}

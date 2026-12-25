@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block contenu %}
+  <h2>{{ t.libelle }}</h2>
+  <p>{{ t.date_heure|date:"d/m/Y H:i" }} ({{ t.source }})</p>
+  <p>{{ t.montant_fcfa }} FCFA, {{ t.get_sens_display }}</p>
+  <p><a href="{% url 'liste' %}">Retour à la liste</a></p>
+{% endblock %}
