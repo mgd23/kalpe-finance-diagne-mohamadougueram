@@ -43,3 +43,7 @@ df["libelle"] = df["libelle"].fillna("")
 print("Catégories manquantes :", df["categorie"].isna().sum())
 entrainement = df.dropna(subset=["categorie"])
 print("Lignes pour l'entraînement :", len(entrainement))
+# Montants extrêmes : on les marque sans les supprimer
+mediane = df.groupby(["categorie", "type_operation"], dropna=False)["montant_fcfa"].transform("median")
+df["montant_extreme"] = df["montant_fcfa"] > 30 * mediane
+print("Montants extrêmes :", df["montant_extreme"].sum())
