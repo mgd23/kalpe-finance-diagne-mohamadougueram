@@ -49,11 +49,15 @@ TEMPLATES = [
     },
 ]
 
-# SQLite pour démarrer ; PostgreSQL sera configuré à l'étape suivante
+# PostgreSQL, lancé par Docker Compose ; les identifiants viennent de .env
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ.get("POSTGRES_DB", "kalpe"),
+        "USER": os.environ.get("POSTGRES_USER", "kalpe"),
+        "PASSWORD": os.environ["POSTGRES_PASSWORD"],
+        "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
+        "PORT": os.environ.get("POSTGRES_PORT", "5433"),
     }
 }
 
