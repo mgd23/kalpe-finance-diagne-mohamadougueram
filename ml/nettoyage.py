@@ -30,3 +30,9 @@ df["date_heure"] = iso.fillna(fr)
 print("Dates au format JJ/MM/AAAA :", fr.notna().sum())
 print("Dates illisibles :", df["date_heure"].isna().sum())
 print("Période :", df["date_heure"].min(), "->", df["date_heure"].max())
+# Montants négatifs : le sens (debit/credit) donne déjà la direction
+negatifs = df["montant_fcfa"] < 0
+print("Montants négatifs :", negatifs.sum())
+print(df.loc[negatifs, "sens"].value_counts().to_string())
+df["montant_fcfa"] = df["montant_fcfa"].abs()
+print("Montants négatifs restants :", (df["montant_fcfa"] < 0).sum())
