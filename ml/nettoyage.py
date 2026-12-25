@@ -36,3 +36,6 @@ print("Montants négatifs :", negatifs.sum())
 print(df.loc[negatifs, "sens"].value_counts().to_string())
 df["montant_fcfa"] = df["montant_fcfa"].abs()
 print("Montants négatifs restants :", (df["montant_fcfa"] < 0).sum())
+# Libellés vides : on garde la ligne, le montant reste valable
+print("Libellés vides :", df["libelle"].isna().sum())
+df["libelle"] = df["libelle"].fillna("")
