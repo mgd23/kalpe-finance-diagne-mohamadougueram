@@ -16,3 +16,5 @@
 
 | Libellés vides | 2 096 | Conserver | Le montant et la source restent valables |
 
+| Catégories manquantes | 8 386 | Exclure de l'entraînement | Pas de réponse à apprendre ; gardées dans les totaux |
+

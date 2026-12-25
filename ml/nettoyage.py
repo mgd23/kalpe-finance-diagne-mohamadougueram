@@ -39,3 +39,7 @@ print("Montants négatifs restants :", (df["montant_fcfa"] < 0).sum())
 # Libellés vides : on garde la ligne, le montant reste valable
 print("Libellés vides :", df["libelle"].isna().sum())
 df["libelle"] = df["libelle"].fillna("")
+# Catégories manquantes : inutilisables pour apprendre, gardées pour les totaux
+print("Catégories manquantes :", df["categorie"].isna().sum())
+entrainement = df.dropna(subset=["categorie"])
+print("Lignes pour l'entraînement :", len(entrainement))
