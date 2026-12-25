@@ -4,3 +4,4 @@ __pycache__/
 data/
 *.zip
 transactions_train.csv
+db.sqlite3
