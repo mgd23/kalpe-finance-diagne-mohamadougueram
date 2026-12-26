@@ -44,3 +44,10 @@ def test_ligne_rejetee_avec_motif(awa):
     ajoutees, _, rejets = importer(awa, texte.encode())
     assert ajoutees == 1
     assert rejets[0][0] == 2 and "date illisible" in rejets[0][1]
+
+
+def test_chaque_transaction_recoit_une_categorie_et_une_confiance(awa):
+    importer(awa, (ENTETE_WAVE + FEVRIER + MARS).encode())
+    for t in Transaction.objects.all():
+        assert t.categorie
+        assert 0 <= t.confiance <= 1

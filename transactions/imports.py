@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.utils import timezone
 
+from .categories import categoriser
 from .models import Transaction
 
 
@@ -121,4 +122,5 @@ def importer(utilisateur, contenu):
         )
         ajoutees += creee
         deja += not creee
+    categoriser(Transaction.objects.filter(utilisateur=utilisateur, categorie=""))
     return ajoutees, deja, rejets

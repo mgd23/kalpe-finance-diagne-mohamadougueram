@@ -3,7 +3,7 @@
   <h2>Mes transactions</h2>
   <ul>
     {% for t in transactions %}
-      <li><a href="{% url 'detail' t.pk %}">{{ t.date_heure|date:"d/m/Y" }}, {{ t.libelle }} : {{ t.montant_fcfa }} FCFA ({{ t.get_sens_display }})</a></li>
+      <li><a href="{% url 'detail' t.pk %}">{{ t.date_heure|date:"d/m/Y" }}, {{ t.libelle }} : {{ t.montant_fcfa }} FCFA ({{ t.get_sens_display }})</a>{% if t.categorie %} : {{ t.categorie }} ({{ t.confiance_pourcent }} %){% endif %}</li>
     {% empty %}
       <li>Aucune transaction pour le moment.</li>
     {% endfor %}

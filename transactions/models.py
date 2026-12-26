@@ -13,6 +13,11 @@ class Transaction(models.Model):
     montant_fcfa = models.PositiveIntegerField()
     sens = models.CharField(max_length=6, choices=[("debit", "Débit"), ("credit", "Crédit")])
     categorie = models.CharField(max_length=10, blank=True)
+    confiance = models.FloatField(null=True, blank=True)
+
+    @property
+    def confiance_pourcent(self):
+        return None if self.confiance is None else round(self.confiance * 100)
 
     class Meta:
         ordering = ["-date_heure"]
