@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .imports import importer
+from .budget import prevision
 from .categories import corriger
 from .models import CATEGORIES, Transaction
 
@@ -35,3 +36,8 @@ def importation(request):
                 continue
             resultats.append((fichier.name, *importer(request.user, fichier.read())))
     return render(request, "transactions/import.html", {"resultats": resultats})
+
+
+@login_required
+def budget_prevu(request):
+    return render(request, "transactions/prevision.html", {"resultat": prevision(request.user)})

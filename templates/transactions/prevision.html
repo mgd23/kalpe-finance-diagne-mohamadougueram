@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block contenu %}
+  {% if resultat %}
+    <h2>Dépenses prévues pour {{ resultat.0 }}</h2>
+    <table>
+      <tr><th>Catégorie</th><th>FCFA</th></tr>
+      {% for categorie, montant in resultat.1 %}
+        <tr><td>{{ categorie }}</td><td>{{ montant }}</td></tr>
+      {% endfor %}
+      <tr><th>Total</th><th>{{ resultat.2 }}</th></tr>
+    </table>
+    <p>Méthode : médiane des mois passés, catégorie par catégorie. Les fêtes et les achats
+       exceptionnels ne sont pas anticipés.</p>
+  {% else %}
+    <p>Importez d'abord un relevé.</p>
+  {% endif %}
+  <p><a href="{% url 'accueil' %}">Retour</a></p>
+{% endblock %}
