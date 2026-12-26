@@ -4,5 +4,17 @@
   <p>{{ t.date_heure|date:"d/m/Y H:i" }} ({{ t.source }})</p>
   <p>{{ t.montant_fcfa }} FCFA, {{ t.get_sens_display }}</p>
   {% if t.categorie %}<p>Catégorie : {{ t.categorie }}, confiance {{ t.confiance_pourcent }} %</p>{% endif %}
+  {% if t.categorie_modele and t.categorie != t.categorie_modele %}
+    <p>Apprise de votre correction (le modèle proposait {{ t.categorie_modele }}).</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <label>Corriger la catégorie :
+      <select name="categorie">
+        {% for c in categories %}<option {% if c == t.categorie %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Enregistrer</button>
+  </form>
   <p><a href="{% url 'liste' %}">Retour à la liste</a></p>
 {% endblock %}

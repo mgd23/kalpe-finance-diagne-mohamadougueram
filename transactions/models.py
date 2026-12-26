@@ -2,6 +2,10 @@ from django.conf import settings
 from django.db import models
 
 
+CATEGORIES = ["ALIM", "RESTO", "TRANSP", "FACTURE", "TELECOM", "LOGEM", "SANTE", "EDUC",
+              "LOISIR", "HABILL", "FAMILLE", "FRAIS", "EPARGNE", "RETRAIT", "REVENU"]
+
+
 class Transaction(models.Model):
     """Une opération d'un relevé, rattachée à un seul utilisateur."""
 
@@ -13,6 +17,7 @@ class Transaction(models.Model):
     montant_fcfa = models.PositiveIntegerField()
     sens = models.CharField(max_length=6, choices=[("debit", "Débit"), ("credit", "Crédit")])
     categorie = models.CharField(max_length=10, blank=True)
+    categorie_modele = models.CharField(max_length=10, blank=True)
     confiance = models.FloatField(null=True, blank=True)
 
     @property
@@ -29,3 +34,16 @@ class Transaction(models.Model):
                 name="reference_unique_par_utilisateur",
             )
         ]
+
+
+class Correction(models.Model):
+    """Ce qu'un utilisateur a appris à l'application sur un commerce."""
+
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    commerce = models.CharField(max_length=200)
+    categorie_initiale = models.CharField(max_length=10)
+    categorie_corrigee = models.CharField(max_length=10)
+    date = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["date", "pk"]

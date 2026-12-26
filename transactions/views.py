@@ -1,8 +1,9 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from .imports import importer
-from .models import Transaction
+from .categories import corriger
+from .models import CATEGORIES, Transaction
 
 
 @login_required
@@ -16,7 +17,11 @@ def liste(request):
 def detail(request, pk):
     """La transaction d'un autre utilisateur donne une erreur 404."""
     transaction = get_object_or_404(Transaction, pk=pk, utilisateur=request.user)
-    return render(request, "transactions/detail.html", {"t": transaction})
+    if request.method == "POST" and request.POST.get("categorie") in CATEGORIES:
+        corriger(transaction, request.POST["categorie"])
+        return redirect("detail", pk=pk)
+    return render(request, "transactions/detail.html",
+                  {"t": transaction, "categories": CATEGORIES})
 
 
 @login_required

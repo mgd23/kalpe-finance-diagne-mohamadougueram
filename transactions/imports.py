@@ -122,5 +122,5 @@ def importer(utilisateur, contenu):
         )
         ajoutees += creee
         deja += not creee
-    categoriser(Transaction.objects.filter(utilisateur=utilisateur, categorie=""))
+    categoriser(utilisateur, Transaction.objects.filter(utilisateur=utilisateur, categorie_modele=""))
     return ajoutees, deja, rejets
