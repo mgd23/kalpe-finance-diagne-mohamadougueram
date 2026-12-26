@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block contenu %}
+  <h2>Importer des relevés</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="releves" accept=".csv" multiple required>
+    <button type="submit">Importer</button>
+  </form>
+  {% for nom, ajoutees, deja, rejets in resultats %}
+    <h3>{{ nom }}</h3>
+    <p>{{ ajoutees }} ajoutée(s), {{ deja }} déjà présente(s), {{ rejets|length }} rejetée(s).</p>
+    <ul>
+      {% for numero, motif in rejets %}<li>Ligne {{ numero }} : {{ motif }}</li>{% endfor %}
+    </ul>
+  {% endfor %}
+  <p><a href="{% url 'liste' %}">Voir mes transactions</a> | <a href="{% url 'accueil' %}">Retour</a></p>
+{% endblock %}

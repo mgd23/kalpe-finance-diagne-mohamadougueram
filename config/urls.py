@@ -8,6 +8,7 @@ from transactions import views as transactions_views
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("transactions/", transactions_views.liste, name="liste"),
+    path("transactions/importer/", transactions_views.importation, name="importer"),
     path("transactions/<int:pk>/", transactions_views.detail, name="detail"),
     path("", views.accueil, name="accueil"),
     path("inscription/", views.inscription, name="inscription"),
