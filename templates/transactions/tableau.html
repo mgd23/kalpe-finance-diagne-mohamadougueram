@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block contenu %}
+  <h2>Tableau de bord</h2>
+  {% for message in alertes %}<p style="color:#b00020"><strong>Alerte.</strong> {{ message }}</p>{% endfor %}
+
+  <form method="get">
+    <label>De <input type="month" name="debut" value="{{ debut }}"></label>
+    <label>à <input type="month" name="fin" value="{{ fin }}"></label>
+    <button type="submit">Filtrer</button>
+  </form>
+
+  <h3>Dépenses par mois (FCFA)</h3>
+  {% for mois, total, largeur in par_mois %}
+    <div>{{ mois }} : {{ total }}
+      <div style="background:#2a7;height:8px;width:{{ largeur }}%"></div></div>
+  {% empty %}
+    <p>Aucune dépense sur cette période.</p>
+  {% endfor %}
+
+  <h3>Dépenses par catégorie (FCFA)</h3>
+  <table>
+    {% for categorie, total in par_categorie %}<tr><td>{{ categorie }}</td><td>{{ total }}</td></tr>{% endfor %}
+  </table>
+
+  <h3>Plafonds mensuels</h3>
+  <ul>{% for p in plafonds %}<li>{{ p.categorie }} : {{ p.montant_fcfa }} FCFA</li>{% endfor %}</ul>
+  <form method="post">
+    {% csrf_token %}
+    <select name="categorie">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+    <input type="number" name="montant" min="1" max="100000000" required>
+    <button type="submit">Enregistrer le plafond</button>
+  </form>
+  <p><a href="{% url 'accueil' %}">Retour</a></p>
+{% endblock %}

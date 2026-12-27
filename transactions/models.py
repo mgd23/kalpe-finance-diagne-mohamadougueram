@@ -47,3 +47,15 @@ class Correction(models.Model):
 
     class Meta:
         ordering = ["date", "pk"]
+
+
+class Plafond(models.Model):
+    """Montant mensuel à ne pas dépasser dans une catégorie."""
+
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    categorie = models.CharField(max_length=10)
+    montant_fcfa = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=["utilisateur", "categorie"], name="un_plafond_par_categorie")]

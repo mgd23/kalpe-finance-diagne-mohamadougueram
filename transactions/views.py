@@ -2,9 +2,12 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .imports import importer
+from ml.prevision import DEPENSES
+
 from .budget import prevision
 from .categories import corriger
-from .models import CATEGORIES, Transaction
+from .models import CATEGORIES, Plafond, Transaction
+from .tableau import alertes, depenses_par_mois, resume
 
 
 @login_required
@@ -41,3 +44,23 @@ def importation(request):
 @login_required
 def budget_prevu(request):
     return render(request, "transactions/prevision.html", {"resultat": prevision(request.user)})
+
+
+@login_required
+def tableau_de_bord(request):
+    if request.method == "POST":
+        categorie = request.POST.get("categorie")
+        montant = request.POST.get("montant", "")
+        if categorie in DEPENSES and montant.isdecimal() and 0 < int(montant) <= 100_000_000:
+            Plafond.objects.update_or_create(
+                utilisateur=request.user, categorie=categorie,
+                defaults={"montant_fcfa": int(montant)})
+        return redirect("tableau")
+    debut, fin = request.GET.get("debut", ""), request.GET.get("fin", "")
+    totaux = depenses_par_mois(request.user)
+    par_mois, par_categorie = resume(totaux, debut, fin)
+    return render(request, "transactions/tableau.html", {
+        "debut": debut, "fin": fin, "par_mois": par_mois, "par_categorie": par_categorie,
+        "alertes": alertes(request.user, totaux), "categories": DEPENSES,
+        "plafonds": Plafond.objects.filter(utilisateur=request.user).order_by("categorie"),
+    })

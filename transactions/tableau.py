@@ -1,0 +1,56 @@
+"""Calculs du tableau de bord et des alertes."""
+from collections import defaultdict
+
+from django.utils import timezone
+
+from ml.prevision import DEPENSES
+
+from .budget import prevision
+from .models import Plafond, Transaction
+
+SEUIL_PROCHE = 0.8  # alerte à partir de 80 % du plafond
+
+
+def depenses_par_mois(utilisateur):
+    """{(« 2026-03 », « ALIM »): total dépensé}"""
+    totaux = defaultdict(int)
+    lignes = Transaction.objects.filter(
+        utilisateur=utilisateur, sens="debit", categorie__in=DEPENSES
+    ).values_list("date_heure", "categorie", "montant_fcfa")
+    for date, categorie, montant in lignes:
+        totaux[timezone.localtime(date).strftime("%Y-%m"), categorie] += montant
+    return totaux
+
+
+def resume(totaux, debut, fin):
+    """Totaux par mois et par catégorie entre deux mois (inclus)."""
+    par_mois, par_categorie = defaultdict(int), defaultdict(int)
+    for (mois, categorie), montant in totaux.items():
+        if (not debut or mois >= debut) and (not fin or mois <= fin):
+            par_mois[mois] += montant
+            par_categorie[categorie] += montant
+    maximum = max(par_mois.values(), default=1)
+    barres = [(m, v, round(100 * v / maximum)) for m, v in sorted(par_mois.items())]
+    return barres, sorted(par_categorie.items(), key=lambda c: -c[1])
+
+
+def alertes(utilisateur, totaux):
+    """Dépassement ou approche sur le dernier mois, risque sur le mois suivant."""
+    if not totaux:
+        return []
+    dernier = max(mois for mois, _ in totaux)
+    resultat = prevision(utilisateur)
+    prevus = dict(resultat[1]) if resultat else {}
+    messages = []
+    for p in Plafond.objects.filter(utilisateur=utilisateur).order_by("categorie"):
+        depense = totaux.get((dernier, p.categorie), 0)
+        if depense > p.montant_fcfa:
+            messages.append(f"{p.categorie} : plafond dépassé en {dernier} "
+                            f"({depense} sur {p.montant_fcfa} FCFA)")
+        elif depense >= SEUIL_PROCHE * p.montant_fcfa:
+            messages.append(f"{p.categorie} : plafond bientôt atteint en {dernier} "
+                            f"({depense} sur {p.montant_fcfa} FCFA)")
+        if prevus.get(p.categorie, 0) > p.montant_fcfa:
+            messages.append(f"{p.categorie} : dépassement prévu le mois suivant "
+                            f"({prevus[p.categorie]} FCFA prévus)")
+    return messages
