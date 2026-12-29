@@ -18,5 +18,5 @@
 
 | Catégories manquantes | 8 386 | Exclure de l'entraînement | Pas de réponse à apprendre ; gardées dans les totaux |
 
-| Montants extrêmes (> 30 × la médiane) | 409 | Conserver et marquer | Erreur non prouvée ; effet sur la prévision à tester |
+| Montants extrêmes (> 30 × la médiane) | 409 | Conserver et marquer | Erreur non prouvée ; effet sur la prévision mesuré dans le rapport |
 
