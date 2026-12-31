@@ -6,6 +6,9 @@ CATEGORIES = ["ALIM", "RESTO", "TRANSP", "FACTURE", "TELECOM", "LOGEM", "SANTE",
               "LOISIR", "HABILL", "FAMILLE", "FRAIS", "EPARGNE", "RETRAIT", "REVENU"]
 
 
+SEUIL_CONFIANCE = 0.6
+
+
 class Transaction(models.Model):
     """Une opération d'un relevé, rattachée à un seul utilisateur."""
 
@@ -19,6 +22,12 @@ class Transaction(models.Model):
     categorie = models.CharField(max_length=10, blank=True)
     categorie_modele = models.CharField(max_length=10, blank=True)
     confiance = models.FloatField(null=True, blank=True)
+
+    @property
+    def a_verifier(self):
+        """Prédiction peu sûre que l'utilisateur n'a pas corrigée."""
+        return (self.confiance is not None and self.confiance < SEUIL_CONFIANCE
+                and self.categorie == self.categorie_modele)
 
     @property
     def confiance_pourcent(self):

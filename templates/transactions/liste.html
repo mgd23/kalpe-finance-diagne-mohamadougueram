@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block contenu %}
   <h2>Mes transactions</h2>
+  <p>{% if seulement_douteuses %}<a href="{% url 'liste' %}">Tout afficher</a>
+     {% else %}<a href="?a_verifier=1">Voir les catégories à vérifier</a>{% endif %}</p>
   <ul>
     {% for t in transactions %}
-      <li><a href="{% url 'detail' t.pk %}">{{ t.date_heure|date:"d/m/Y" }}, {{ t.libelle }} : {{ t.montant_fcfa }} FCFA ({{ t.get_sens_display }})</a>{% if t.categorie %} : {{ t.categorie }} ({{ t.confiance_pourcent }} %){% endif %}</li>
+      <li><a href="{% url 'detail' t.pk %}">{{ t.date_heure|date:"d/m/Y" }}, {{ t.libelle }} : {{ t.montant_fcfa }} FCFA ({{ t.get_sens_display }})</a>{% if t.categorie %} : {{ t.categorie }} ({{ t.confiance_pourcent }} %){% endif %}{% if t.a_verifier %} <span class="verifier">à vérifier</span>{% endif %}</li>
     {% empty %}
       <li>Aucune transaction pour le moment.</li>
     {% endfor %}

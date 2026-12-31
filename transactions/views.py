@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .imports import importer
@@ -6,15 +7,20 @@ from ml.prevision import DEPENSES
 
 from .budget import prevision
 from .categories import corriger
-from .models import CATEGORIES, Plafond, Transaction
-from .tableau import alertes, depenses_par_mois, resume
+from .models import CATEGORIES, SEUIL_CONFIANCE, Plafond, Transaction
+from .tableau import alertes, depenses_par_mois, evolution, resume
 
 
 @login_required
 def liste(request):
     """Seulement les transactions de l'utilisateur connecté."""
-    transactions = Transaction.objects.filter(utilisateur=request.user)[:100]
-    return render(request, "transactions/liste.html", {"transactions": transactions})
+    transactions = Transaction.objects.filter(utilisateur=request.user)
+    seulement_douteuses = request.GET.get("a_verifier") == "1"
+    if seulement_douteuses:
+        transactions = transactions.filter(
+            confiance__lt=SEUIL_CONFIANCE, categorie=F("categorie_modele"))
+    return render(request, "transactions/liste.html", {
+        "transactions": transactions[:100], "seulement_douteuses": seulement_douteuses})
 
 
 @login_required
@@ -61,6 +67,7 @@ def tableau_de_bord(request):
     par_mois, par_categorie = resume(totaux, debut, fin)
     return render(request, "transactions/tableau.html", {
         "debut": debut, "fin": fin, "par_mois": par_mois, "par_categorie": par_categorie,
-        "alertes": alertes(request.user, totaux), "categories": DEPENSES,
+        "alertes": alertes(request.user, totaux),
+        "evolution": evolution(totaux, debut, fin), "categories": DEPENSES,
         "plafonds": Plafond.objects.filter(utilisateur=request.user).order_by("categorie"),
     })

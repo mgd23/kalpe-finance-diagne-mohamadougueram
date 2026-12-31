@@ -79,3 +79,7 @@ résultats sur ma machine et publié le code.
 ## Vérification de l'installation
 
 Le 31/12/2026, l'application a été lancée depuis un clone neuf du dépôt avec Docker Compose, puis le compte de démonstration et le tableau de bord ont été vérifiés.
+
+## Améliorations
+
+Signalement des catégories peu sûres (confiance sous 60 %) et comparaison des deux derniers mois sur le tableau de bord.

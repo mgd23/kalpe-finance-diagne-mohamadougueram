@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block contenu %}
   <h2>Tableau de bord</h2>
-  {% for message in alertes %}<p style="color:#b00020"><strong>Alerte.</strong> {{ message }}</p>{% endfor %}
+  {% for message in alertes %}<p class="alerte"><strong>Alerte.</strong> {{ message }}</p>{% endfor %}
 
   <form method="get">
     <label>De <input type="month" name="debut" value="{{ debut }}"></label>
@@ -9,10 +9,16 @@
     <button type="submit">Filtrer</button>
   </form>
 
+  {% if evolution %}
+    <p class="resume">De {{ evolution.avant }} à {{ evolution.apres }}, vos dépenses ont varié de
+      <strong>{{ evolution.ecart }} FCFA</strong>.
+      {% if evolution.categorie %}Plus forte hausse : {{ evolution.categorie }} (+{{ evolution.hausse }} FCFA).{% endif %}</p>
+  {% endif %}
+
   <h3>Dépenses par mois (FCFA)</h3>
   {% for mois, total, largeur in par_mois %}
     <div>{{ mois }} : {{ total }}
-      <div style="background:#2a7;height:8px;width:{{ largeur }}%"></div></div>
+      <div class="barre" style="width:{{ largeur }}%"></div></div>
   {% empty %}
     <p>Aucune dépense sur cette période.</p>
   {% endfor %}

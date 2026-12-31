@@ -54,3 +54,19 @@ def alertes(utilisateur, totaux):
             messages.append(f"{p.categorie} : dépassement prévu le mois suivant "
                             f"({prevus[p.categorie]} FCFA prévus)")
     return messages
+
+
+def evolution(totaux, debut, fin):
+    """Compare les deux derniers mois de la période affichée."""
+    choisis = {cle: v for cle, v in totaux.items()
+               if (not debut or cle[0] >= debut) and (not fin or cle[0] <= fin)}
+    mois = sorted({m for m, _ in choisis})
+    if len(mois) < 2:
+        return None
+    avant, apres = mois[-2], mois[-1]
+    ecarts = {c: choisis.get((apres, c), 0) - choisis.get((avant, c), 0) for c in DEPENSES}
+    hausse = max(ecarts, key=ecarts.get)
+    return {
+        "avant": avant, "apres": apres, "ecart": sum(ecarts.values()),
+        "categorie": hausse if ecarts[hausse] > 0 else None, "hausse": ecarts[hausse],
+    }

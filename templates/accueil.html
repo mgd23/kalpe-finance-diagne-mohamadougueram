@@ -1,12 +1,7 @@
 {% extends "base.html" %}
 {% block contenu %}
-  <p>Bienvenue, {{ user.username }} !</p>
-  <p><a href="{% url 'liste' %}">Mes transactions</a></p>
-  <p><a href="{% url 'importer' %}">Importer des relevés</a></p>
-  <p><a href="{% url 'prevision' %}">Budget prévu</a></p>
-  <p><a href="{% url 'tableau' %}">Tableau de bord et alertes</a></p>
-  <form method="post" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit">Se déconnecter</button>
-  </form>
+  <h2>Bienvenue, {{ user.username }} !</h2>
+  <p>Comprenez où part votre argent chaque mois.</p>
+  <p><a href="{% url 'importer' %}">Commencez par importer un relevé</a>, puis consultez le
+     <a href="{% url 'tableau' %}">tableau de bord</a>.</p>
 {% endblock %}
