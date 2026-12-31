@@ -75,3 +75,7 @@ Claude (Anthropic) a été utilisé de façon importante : analyse des données,
 de la majeure partie du code et des tests, proposition des choix techniques, rédaction
 de ce README et création du tableau Trello. J'ai exécuté les commandes, vérifié les
 résultats sur ma machine et publié le code.
+
+## Vérification de l'installation
+
+Le 31/12/2026, l'application a été lancée depuis un clone neuf du dépôt avec Docker Compose, puis le compte de démonstration et le tableau de bord ont été vérifiés.
