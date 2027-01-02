@@ -7,6 +7,7 @@ from ml.prevision import DEPENSES
 
 from .budget import prevision
 from .models import Plafond, Transaction
+from .templatetags.kalpe import fcfa, nom
 
 SEUIL_PROCHE = 0.8  # alerte à partir de 80 % du plafond
 
@@ -44,15 +45,16 @@ def alertes(utilisateur, totaux):
     messages = []
     for p in Plafond.objects.filter(utilisateur=utilisateur).order_by("categorie"):
         depense = totaux.get((dernier, p.categorie), 0)
+        libelle = nom(p.categorie)
         if depense > p.montant_fcfa:
-            messages.append(f"{p.categorie} : plafond dépassé en {dernier} "
-                            f"({depense} sur {p.montant_fcfa} FCFA)")
+            messages.append(f"{libelle} : plafond dépassé en {dernier} "
+                            f"({fcfa(depense)} sur {fcfa(p.montant_fcfa)})")
         elif depense >= SEUIL_PROCHE * p.montant_fcfa:
-            messages.append(f"{p.categorie} : plafond bientôt atteint en {dernier} "
-                            f"({depense} sur {p.montant_fcfa} FCFA)")
+            messages.append(f"{libelle} : plafond bientôt atteint en {dernier} "
+                            f"({fcfa(depense)} sur {fcfa(p.montant_fcfa)})")
         if prevus.get(p.categorie, 0) > p.montant_fcfa:
-            messages.append(f"{p.categorie} : dépassement prévu le mois suivant "
-                            f"({prevus[p.categorie]} FCFA prévus)")
+            messages.append(f"{libelle} : dépassement prévu le mois suivant "
+                            f"({fcfa(prevus[p.categorie])} prévus)")
     return messages
 
 
