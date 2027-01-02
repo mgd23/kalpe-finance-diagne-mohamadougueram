@@ -83,3 +83,7 @@ Le 31/12/2026, l'application a été lancée depuis un clone neuf du dépôt ave
 ## Améliorations
 
 Signalement des catégories peu sûres (confiance sous 60 %) et comparaison des deux derniers mois sur le tableau de bord.
+
+## Solutions pour le client
+
+Préparer les fêtes (estimation), simulateur d'économies et vérification rapide des catégories douteuses. 25 tests automatisés.
