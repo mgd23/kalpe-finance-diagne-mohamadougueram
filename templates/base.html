@@ -5,37 +5,95 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kalpé Finance</title>
   <style>
-    :root { --vert: #0f6b4f; --fond: #f4f7f5; --bord: #d8e2dd; }
-    body { font-family: system-ui, sans-serif; background: var(--fond); color: #1d2b25; margin: 0; }
-    header { background: var(--vert); padding: .8rem 1rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
-    header strong, header a { color: #fff; text-decoration: none; }
-    header strong { font-size: 1.3rem; margin-right: auto; }
-    main { max-width: 46rem; margin: 1.5rem auto; padding: 1.5rem; background: #fff; border: 1px solid var(--bord); border-radius: 12px; }
-    a { color: var(--vert); }
-    input, select { padding: .4rem; border: 1px solid var(--bord); border-radius: 6px; max-width: 100%; }
-    button { background: var(--vert); color: #fff; border: 0; border-radius: 6px; padding: .5rem 1rem; cursor: pointer; }
-    header button { background: #fff; color: var(--vert); }
-    table { width: 100%; border-collapse: collapse; }
-    td, th { padding: .4rem; border-bottom: 1px solid var(--bord); text-align: left; }
+    :root { color-scheme: light dark; --vert: #0b5d45; --vif: #12a476; --fond: #f7f5ef; --carte: #fffdf8; --texte: #222a27; --bord: #e4e0d4; --doux: #e7f3ed; }
+    @media (prefers-color-scheme: dark) { :root { --fond: #101613; --carte: #18211d; --texte: #e6ede9; --bord: #2b3832; --doux: #1d3329; } }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; line-height: 1.5; background: var(--fond); color: var(--texte); margin: 0; }
+    header { position: fixed; inset: 0 auto 0 0; width: 15rem; background: #083d2e; padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: .3rem; }
+    header a { color: #d9eee5; text-decoration: none; display: block; padding: .6rem .8rem; border-radius: 8px; }
+    header a:hover, header a.actif { background: #12634a; color: #fff; }
+    header strong a { font-size: 1.35rem; color: #fff; margin-bottom: 1rem; }
+    header form { margin-top: auto; }
+    main { margin-left: 15rem; padding: 2rem; max-width: 70rem; }
+    main > h2 { font-size: 1.8rem; margin-top: 0; letter-spacing: -.02em; }
+    a { color: var(--vif); }
+    input, select { padding: .55rem .7rem; border: 1px solid var(--bord); border-radius: 8px; background: var(--carte); color: inherit; max-width: 100%; }
+    button { background: var(--vert); color: #fff; border: 0; border-radius: 8px; padding: .6rem 1.1rem; font-weight: 600; cursor: pointer; transition: background .2s; }
+    button:hover { background: var(--vif); }
+    :focus-visible { outline: 3px solid var(--vif); outline-offset: 2px; }
+    table { width: 100%; border-collapse: collapse; background: var(--carte); }
+    td, th { padding: .65rem .8rem; border-bottom: 1px solid var(--bord); text-align: left; }
+    tr:hover td { background: var(--doux); }
     li { padding: .25rem 0; }
-    .alerte { background: #fdecee; border-left: 4px solid #b00020; padding: .6rem 1rem; }
-    .resume { background: #e8f3ee; border-left: 4px solid var(--vert); padding: .6rem 1rem; }
-    .verifier { background: #fff1cc; border-radius: 6px; padding: 0 .4rem; font-size: .85rem; }
-    .barre { background: var(--vert); height: 8px; border-radius: 4px; }
-    @media (max-width: 40rem) { main { margin: 0; border: 0; border-radius: 0; padding: 1rem; } }
+    .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+    .carte, .vide { background: var(--carte); border: 1px solid var(--bord); border-radius: 14px; padding: 1.2rem; box-shadow: 0 4px 16px rgba(8, 61, 46, .06); }
+    .carte b { display: block; font-size: 1.8rem; color: var(--vif); }
+    .vide { text-align: center; padding: 3rem 1rem; }
+    .repartition { display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; }
+    .anneau { width: 11rem; height: 11rem; border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 55%, #000 56%); mask: radial-gradient(circle, transparent 55%, #000 56%); }
+    .puce { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; margin-right: .5rem; }
+    .defile { overflow-x: auto; }
+    .montant { text-align: right; white-space: nowrap; }
+    .credit { color: var(--vif); font-weight: 600; }
+    .alerte { background: rgba(176, 0, 32, .1); border-left: 4px solid #c62a47; border-radius: 8px; padding: .7rem 1rem; }
+    .resume { background: var(--doux); border-left: 4px solid var(--vif); border-radius: 8px; padding: .7rem 1rem; }
+    .verifier { background: #ffe8a8; color: #4a3800; border-radius: 6px; padding: 0 .4rem; font-size: .85rem; }
+    .barre { background: var(--vif); height: 10px; border-radius: 5px; margin-bottom: .6rem; }
+
+    :root, :root { color-scheme: dark; --vert: #0f8f66; --vif: #34e6a4; --fond: #0a100e; --carte: #121b18; --texte: #eaf3ef; --bord: #22322c; --doux: #17302650; }
+    body { background: radial-gradient(60rem 30rem at 85% -10%, #10402f, transparent), var(--fond); min-height: 100vh; }
+    header { background: #0d1513; border-right: 1px solid var(--bord); }
+    header a { color: #93a89f; } header a:hover, header a.actif { background: linear-gradient(90deg, #12533c, #0f251d); color: #fff; }
+    main { max-width: 82rem; }
+    button { color: #04140e; background: var(--vif); } button:hover { background: #7cf5c4; }
+    .recherche { display: flex; gap: .6rem; margin-bottom: 1.5rem; } .recherche input { flex: 1; border-radius: 999px; padding-left: 1.2rem; }
+    .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    .panneau, .carte, .vide { background: linear-gradient(160deg, #15221d, #101815); border: 1px solid var(--bord); border-radius: 18px; padding: 1.2rem; box-shadow: 0 10px 30px #0006; }
+    .tuiles .carte b { font-size: 1.55rem; color: var(--texte); } .carte small, .doux { color: #93a89f; }
+    .carte.phare { background: linear-gradient(135deg, #34e6a4, #17b981); color: #04140e; border: 0; box-shadow: 0 10px 40px #34e6a455; }
+    .carte.phare b { color: #04140e; } .carte.phare small { color: #0b3a2a; }
+    .grille { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+    .panneau h3 { margin-top: 0; } .panneau table { background: none; }
+    .jauge { height: 8px; border-radius: 4px; background: #22322c; overflow: hidden; margin-bottom: .8rem; }
+    .jauge span { display: block; height: 100%; background: var(--vif); } .jauge span.depasse { background: #ff6b7d; }
+    .courbes { width: 100%; height: auto; }
+    .verifier { background: #ffd76a; }
+    @media (max-width: 70rem) { .grille { grid-template-columns: 1fr; } }
+  
+    @media (max-width: 48rem) {
+      header { position: static; width: auto; flex-direction: row; flex-wrap: wrap; padding: .8rem; }
+      header strong { width: 100%; } header strong a { margin: 0; } header form { margin: 0; }
+      main { margin: 0; padding: 1rem; }
+    }
+    .carte { transition: transform .2s, border-color .2s; } .carte:hover { transform: translateY(-4px); border-color: var(--vif); }
+    main > * , .apparait { animation: monte .45s ease both; }
+    @keyframes monte { from { opacity: 0; transform: translateY(12px); } }
+    .jauge span, .barre { animation: remplit .9s ease both; transform-origin: left; }
+    @keyframes remplit { from { transform: scaleX(0); } }
+    .curseur { display: block; margin-bottom: 1rem; } .curseur input { width: 100%; accent-color: var(--vif); }
+    .pastille { background: var(--bord); color: var(--texte); margin: .2rem 0; border-radius: 999px; }
+    .legende a { display: block; padding: .15rem .4rem; border-radius: 6px; text-decoration: none; color: var(--texte); } .legende a:hover { background: #ffffff12; }
+    circle.point { cursor: pointer; } circle.point:hover { r: 8; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
   <header>
-    <strong>Kalpé Finance</strong>
+    <strong><a href="{% url 'accueil' %}">Kalpé Finance</a></strong>
     {% if user.is_authenticated %}
-      <a href="{% url 'tableau' %}">Tableau de bord</a>
-      <a href="{% url 'liste' %}">Transactions</a>
-      <a href="{% url 'importer' %}">Importer</a>
-      <a href="{% url 'prevision' %}">Prévision</a>
+      <a href="{% url 'tableau' %}" {% if request.resolver_match.url_name == 'tableau' %}class="actif"{% endif %}>Tableau de bord</a>
+      <a href="{% url 'liste' %}" {% if request.resolver_match.url_name == 'liste' %}class="actif"{% endif %}>Transactions</a>
+      <a href="{% url 'importer' %}" {% if request.resolver_match.url_name == 'importer' %}class="actif"{% endif %}>Importer</a>
+      <a href="{% url 'prevision' %}" {% if request.resolver_match.url_name == 'prevision' %}class="actif"{% endif %}>Prévision</a>
+      <a href="{% url 'fetes' %}">Préparer les fêtes</a>
+      <a href="{% url 'simulateur' %}">Et si… ?</a>
+      <a href="{% url 'verification' %}">Vérifier</a>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Déconnexion</button></form>
     {% endif %}
   </header>
-  <main>{% block contenu %}{% endblock %}</main>
+  <main>
+    {% if user.is_authenticated %}<form class="recherche" method="get" action="{% url 'liste' %}" role="search"><input type="search" name="q" aria-label="Rechercher une opération" placeholder="Rechercher une opération"><button type="submit">Chercher</button></form>{% endif %}
+    {% for message in messages %}<p class="resume" role="status">{{ message }}</p>{% endfor %}
+    {% block contenu %}{% endblock %}</main>
 </body>
 </html>

@@ -21,12 +21,13 @@ class Transaction(models.Model):
     sens = models.CharField(max_length=6, choices=[("debit", "Débit"), ("credit", "Crédit")])
     categorie = models.CharField(max_length=10, blank=True)
     categorie_modele = models.CharField(max_length=10, blank=True)
+    verifiee = models.BooleanField(default=False)
     confiance = models.FloatField(null=True, blank=True)
 
     @property
     def a_verifier(self):
         """Prédiction peu sûre que l'utilisateur n'a pas corrigée."""
-        return (self.confiance is not None and self.confiance < SEUIL_CONFIANCE
+        return (not self.verifiee and self.confiance is not None and self.confiance < SEUIL_CONFIANCE
                 and self.categorie == self.categorie_modele)
 
     @property

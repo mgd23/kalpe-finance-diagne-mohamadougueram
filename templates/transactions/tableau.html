@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load kalpe %}
 {% block contenu %}
   <h2>Tableau de bord</h2>
   {% for message in alertes %}<p class="alerte"><strong>Alerte.</strong> {{ message }}</p>{% endfor %}
@@ -11,13 +12,13 @@
 
   {% if evolution %}
     <p class="resume">De {{ evolution.avant }} à {{ evolution.apres }}, vos dépenses ont varié de
-      <strong>{{ evolution.ecart }} FCFA</strong>.
-      {% if evolution.categorie %}Plus forte hausse : {{ evolution.categorie }} (+{{ evolution.hausse }} FCFA).{% endif %}</p>
+      <strong>{{ evolution.ecart|fcfa }}</strong>.
+      {% if evolution.categorie %}Plus forte hausse : {{ evolution.categorie|nom }} (+{{ evolution.hausse|fcfa }}).{% endif %}</p>
   {% endif %}
 
   <h3>Dépenses par mois (FCFA)</h3>
   {% for mois, total, largeur in par_mois %}
-    <div>{{ mois }} : {{ total }}
+    <div>{{ mois }} : {{ total|fcfa }}
       <div class="barre" style="width:{{ largeur }}%"></div></div>
   {% empty %}
     <p>Aucune dépense sur cette période.</p>
@@ -25,14 +26,14 @@
 
   <h3>Dépenses par catégorie (FCFA)</h3>
   <table>
-    {% for categorie, total in par_categorie %}<tr><td>{{ categorie }}</td><td>{{ total }}</td></tr>{% endfor %}
+    {% for categorie, total in par_categorie %}<tr><td>{{ categorie|nom }}</td><td class="montant">{{ total|fcfa }}</td></tr>{% endfor %}
   </table>
 
   <h3>Plafonds mensuels</h3>
-  <ul>{% for p in plafonds %}<li>{{ p.categorie }} : {{ p.montant_fcfa }} FCFA</li>{% endfor %}</ul>
+  <ul>{% for p in plafonds %}<li>{{ p.categorie|nom }} : {{ p.montant_fcfa|fcfa }}</li>{% endfor %}</ul>
   <form method="post">
     {% csrf_token %}
-    <select name="categorie">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+    <select name="categorie">{% for c in categories %}<option value="{{ c }}">{{ c|nom }}</option>{% endfor %}</select>
     <input type="number" name="montant" min="1" max="100000000" required>
     <button type="submit">Enregistrer le plafond</button>
   </form>

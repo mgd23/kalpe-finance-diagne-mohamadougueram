@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load kalpe %}
+{% block contenu %}
+  <h2>Et si je réduisais ?</h2>
+  {% if postes %}
+    <div class="tuiles"><div class="carte phare"><small>Économie en un an</small><b id="an">0 FCFA</b></div>
+      <div class="carte"><small>Économie par mois</small><b id="mois">0 FCFA</b></div></div>
+    <div class="panneau">
+      {% for code, montant in postes %}
+        <label class="curseur">{{ code|nom }} <span class="doux">{{ montant|fcfa }} par mois, réduction <output>0</output> %</span>
+          <input type="range" min="0" max="50" step="5" value="0" data-montant="{{ montant }}"></label>
+      {% endfor %}
+    </div>
+    <p class="doux">Calcul simple sur la moyenne de vos {{ nombre }} derniers mois. Ce n’est pas un conseil financier.</p>
+    <script>
+      const curseurs = document.querySelectorAll("input[type=range]");
+      const ecrire = (id, v) => document.getElementById(id).textContent = Math.round(v).toLocaleString("fr-FR") + " FCFA";
+      curseurs.forEach(c => c.addEventListener("input", () => {
+        let total = 0;
+        curseurs.forEach(x => { total += x.dataset.montant * x.value / 100; x.parentElement.querySelector("output").textContent = x.value; });
+        ecrire("mois", total); ecrire("an", total * 12);
+      }));
+    </script>
+  {% else %}<p class="vide">Importez d’abord un relevé.</p>{% endif %}
+{% endblock %}

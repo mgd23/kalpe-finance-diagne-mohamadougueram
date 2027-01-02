@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% load kalpe %}
 {% block contenu %}
   {% if resultat %}
     <h2>Dépenses prévues pour {{ resultat.0 }}</h2>
     <table>
       <tr><th>Catégorie</th><th>FCFA</th></tr>
       {% for categorie, montant in resultat.1 %}
-        <tr><td>{{ categorie }}</td><td>{{ montant }}</td></tr>
+        <tr><td>{{ categorie|nom }}</td><td class="montant">{{ montant|fcfa }}</td></tr>
       {% endfor %}
-      <tr><th>Total</th><th>{{ resultat.2 }}</th></tr>
+      <tr><th>Total</th><th>{{ resultat.2|fcfa }}</th></tr>
     </table>
     <p>Méthode : médiane des mois passés, catégorie par catégorie. Les fêtes et les achats
        exceptionnels ne sont pas anticipés.</p>

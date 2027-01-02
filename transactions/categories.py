@@ -36,7 +36,7 @@ def corriger(transaction, categorie):
         if meme_commerce(nom_commerce(t.libelle), nom)
     ]
     for t in memes:
-        t.categorie = categorie
-    Transaction.objects.bulk_update(memes, ["categorie"])
-    transaction.categorie = categorie
-    transaction.save(update_fields=["categorie"])
+        t.categorie, t.verifiee = categorie, True
+    Transaction.objects.bulk_update(memes, ["categorie", "verifiee"])
+    transaction.categorie, transaction.verifiee = categorie, True
+    transaction.save(update_fields=["categorie", "verifiee"])

@@ -1,14 +1,35 @@
 {% extends "base.html" %}
+{% load kalpe %}
 {% block contenu %}
   <h2>Mes transactions</h2>
-  <p>{% if seulement_douteuses %}<a href="{% url 'liste' %}">Tout afficher</a>
-     {% else %}<a href="?a_verifier=1">Voir les catégories à vérifier</a>{% endif %}</p>
-  <ul>
-    {% for t in transactions %}
-      <li><a href="{% url 'detail' t.pk %}">{{ t.date_heure|date:"d/m/Y" }}, {{ t.libelle }} : {{ t.montant_fcfa }} FCFA ({{ t.get_sens_display }})</a>{% if t.categorie %} : {{ t.categorie }} ({{ t.confiance_pourcent }} %){% endif %}{% if t.a_verifier %} <span class="verifier">à vérifier</span>{% endif %}</li>
-    {% empty %}
-      <li>Aucune transaction pour le moment.</li>
-    {% endfor %}
-  </ul>
-  <p><a href="{% url 'accueil' %}">Retour</a></p>
+  <form method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="Rechercher un libellé">
+    <select name="categorie">
+      <option value="">Toutes les catégories</option>
+      {% for c in categories %}<option value="{{ c }}" {% if c == categorie %}selected{% endif %}>{{ c|nom }}</option>{% endfor %}
+    </select>
+    <label><input type="checkbox" name="a_verifier" value="1" {% if seulement_douteuses %}checked{% endif %}> À vérifier</label>
+    <button type="submit">Filtrer</button>
+  </form>
+  <p>{{ page.paginator.count }} opération(s)</p>
+  <div class="defile">
+    <table>
+      <tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th class="montant">Montant</th></tr>
+      {% for t in page %}
+        <tr>
+          <td>{{ t.date_heure|date:"d/m/Y" }}</td>
+          <td><a href="{% url 'detail' t.pk %}">{{ t.libelle|default:"Sans libellé" }}</a></td>
+          <td>{{ t.categorie|nom }}{% if t.a_verifier %} <span class="verifier">à vérifier</span>{% endif %}</td>
+          <td class="montant {% if t.sens == 'credit' %}credit{% endif %}">{% if t.sens == 'credit' %}+{% else %}-{% endif %}{{ t.montant_fcfa|fcfa }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">Aucune opération ne correspond.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <p>
+    {% if page.has_previous %}<a href="?{{ filtres }}&page={{ page.previous_page_number }}">Précédent</a>{% endif %}
+    Page {{ page.number }} sur {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?{{ filtres }}&page={{ page.next_page_number }}">Suivant</a>{% endif %}
+  </p>
 {% endblock %}

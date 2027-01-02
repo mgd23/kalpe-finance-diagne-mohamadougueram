@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load kalpe %}
+{% block contenu %}
+  <h2>Préparer les fêtes</h2>
+  <div class="tuiles">
+    {% for f in fetes %}
+      <div class="carte"><small>{{ f.nom }}, {{ f.mois }}</small><b>{{ f.par_mois|fcfa }} / mois</b>
+        <small>Surcoût estimé {{ f.surcout|fcfa }} sur {{ f.reste }} mois, d’après {{ f.observations }} fête(s) passée(s).</small></div>
+    {% empty %}
+      <p class="vide">Il faut au moins 6 mois d’historique et une fête déjà observée.</p>
+    {% endfor %}
+  </div>
+  <p class="doux">Estimation indicative : le surcoût compare le mois de la fête à un mois habituel. Deux fêtes proches peuvent compter la même dépense.</p>
+{% endblock %}

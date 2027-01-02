@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load kalpe %}
+{% block contenu %}
+  <h2>Vérification rapide</h2>
+  {% if t %}
+    <p class="doux">{{ reste }} opération(s) à vérifier</p>
+    <div class="panneau apparait">
+      <h3>{{ t.libelle|default:"Sans libellé" }}</h3>
+      <p>{{ t.montant_fcfa|fcfa }}, le {{ t.date_heure|date:"d/m/Y" }}. Proposition : <strong>{{ t.categorie|nom }}</strong> ({{ t.confiance_pourcent }} %)</p>
+      <form method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ t.pk }}">
+        <p><button name="categorie" value="{{ t.categorie }}">Oui, c’est {{ t.categorie|nom }}</button></p>
+        <p>Sinon, choisissez :</p>
+        {% for c in categories %}<button class="pastille" name="categorie" value="{{ c }}">{{ c|nom }}</button> {% endfor %}
+      </form>
+    </div>
+  {% else %}<p class="vide">Tout est vérifié.</p>{% endif %}
+{% endblock %}

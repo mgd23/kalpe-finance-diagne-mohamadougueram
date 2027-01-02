@@ -30,5 +30,5 @@ def test_filtre_de_periode_et_cloisonnement(client):
     Plafond.objects.create(utilisateur=moussa, categorie="ALIM", montant_fcfa=5)
     client.force_login(awa)
     page = client.get("/tableau/?debut=2026-02&fin=2026-03").content.decode()
-    assert "3333" in page and "1111" not in page and "7777" not in page
+    assert "3\xa0333" in page and "1\xa0111" not in page and "7\xa0777" not in page
     assert "Alerte" not in page

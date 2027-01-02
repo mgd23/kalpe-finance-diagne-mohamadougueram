@@ -1,7 +1,62 @@
 {% extends "base.html" %}
+{% load kalpe %}
 {% block contenu %}
-  <h2>Bienvenue, {{ user.username }} !</h2>
-  <p>Comprenez où part votre argent chaque mois.</p>
-  <p><a href="{% url 'importer' %}">Commencez par importer un relevé</a>, puis consultez le
-     <a href="{% url 'tableau' %}">tableau de bord</a>.</p>
+  <h2>Bonjour, {{ user.username }}</h2>
+  {% for message in alertes %}<p class="alerte"><strong>Alerte.</strong> {{ message }}</p>{% endfor %}
+  {% if mois %}
+    <div class="tuiles">
+      <div class="carte phare"><small>Revenus moins dépenses, {{ mois }}</small><b>{{ solde|fcfa }}</b></div>
+      <div class="carte"><small>Revenus</small><b>{{ revenu|fcfa }}</b></div>
+      <div class="carte"><small>Dépenses{% if evolution is not None %} ({% if evolution > 0 %}+{% endif %}{{ evolution }} %){% endif %}</small><b>{{ depense|fcfa }}</b></div>
+      <div class="carte"><small>Prévu en {{ mois_prevu }}</small><b>{{ prevu|fcfa }}</b></div>
+    </div>
+    <div class="grille">
+      <section class="panneau">
+        <h3>Évolution</h3>
+        <p class="doux"><span class="puce" style="background:#34e6a4"></span>Revenus <span class="puce" style="background:#ffb44c"></span>Dépenses</p>
+        <svg class="courbes" viewBox="0 0 600 210" role="img" aria-label="Revenus et dépenses des derniers mois">
+          <g stroke="#22322c"><path d="M20 20H580M20 100H580M20 180H580"/></g>
+          <g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <polyline stroke="#34e6a4" points="{{ courbes.revenus }}"/>
+            <polyline stroke="#ffb44c" points="{{ courbes.depenses }}"/>
+          </g>
+          {% for x, y, texte in courbes.points %}<circle class="point" cx="{{ x }}" cy="{{ y }}" r="5" fill="#eaf3ef"><title>{{ texte }}</title></circle>{% endfor %}
+          <g fill="#93a89f" font-size="12" text-anchor="middle">{% for x, nom_mois in courbes.reperes %}<text x="{{ x }}" y="202">{{ nom_mois }}</text>{% endfor %}</g>
+        </svg>
+      </section>
+      <section class="panneau">
+        <h3>Répartition</h3>
+        <div class="repartition">
+          <div class="anneau" style="background: conic-gradient({{ graphique.degrade }}); margin: auto" role="img" aria-label="Répartition des dépenses"></div>
+          <div class="legende" style="width:100%">{% for code, total, part, couleur in graphique.legende %}
+            <a href="{% url 'liste' %}?categorie={{ code }}" title="{{ total|fcfa }}"><span class="puce" style="background: {{ couleur }}"></span>{{ code|nom }} <span class="doux">{{ part }} %</span></a>{% endfor %}
+          </div>
+        </div>
+      </section>
+    </div>
+  {% else %}
+    <div class="vide"><h3>Commencez par vos relevés</h3>
+      <p>Importez un fichier Wave, Orange Money ou bancaire.</p>
+      <p><a href="{% url 'importer' %}">Importer un relevé</a></p></div>
+  {% endif %}
+  {% if recentes %}
+    <div class="grille">
+      <section class="panneau defile">
+        <h3>Dernières opérations</h3>
+        <table>{% for t in recentes %}<tr>
+          <td><a href="{% url 'detail' t.pk %}">{{ t.libelle|default:"Sans libellé" }}</a></td>
+          <td class="doux">{{ t.date_heure|date:"d/m/Y" }}</td><td class="doux">{{ t.categorie|nom }}</td>
+          <td class="montant {% if t.sens == 'credit' %}credit{% endif %}">{% if t.sens == 'credit' %}+{% else %}-{% endif %}{{ t.montant_fcfa|fcfa }}</td></tr>{% endfor %}
+        </table>
+      </section>
+      <section class="panneau">
+        <h3>Mes plafonds</h3>
+        {% for code, depense_cat, plafond, part in plafonds %}
+          <div>{{ code|nom }} <span class="doux">{{ depense_cat|fcfa }} sur {{ plafond|fcfa }}</span></div>
+          <div class="jauge"><span {% if depense_cat > plafond %}class="depasse"{% endif %} style="width:{{ part }}%"></span></div>
+        {% empty %}<p class="doux">Aucun plafond défini.</p>{% endfor %}
+        <a href="{% url 'tableau' %}">Gérer les plafonds</a>
+      </section>
+    </div>
+  {% endif %}
 {% endblock %}

@@ -3,6 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import redirect, render
 
+from .accueil import synthese
+
 
 def inscription(request):
     """Crée un compte puis connecte l'utilisateur."""
@@ -17,4 +19,4 @@ def inscription(request):
 @login_required
 def accueil(request):
     """Page privée : un visiteur non connecté est renvoyé vers la connexion."""
-    return render(request, "accueil.html")
+    return render(request, "accueil.html", synthese(request.user))
